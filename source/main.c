@@ -296,7 +296,11 @@ int main(void) {
 
     int has_music = file_exists(MUSIC_PATH);
     if (has_music) {
-        start_ogg_music(MUSIC_PATH);
+        if (access("sd:/apps/TetrisMegamix/menu.ogg", R_OK) == 0) {
+            start_ogg_music("sd:/apps/TetrisMegamix/menu.ogg");
+        } else {
+            start_ogg_music(MUSIC_PATH);
+        }
     }
     int has_riftwii = file_exists("sd:/apps/RiftWii/boot.dol");
     int has_riivo = file_exists("sd:/apps/riivolution/boot.dol");
