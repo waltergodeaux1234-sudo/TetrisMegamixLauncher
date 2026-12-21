@@ -14,7 +14,6 @@
 
 
 #include <ogc/machine/processor.h>
-#include <ogc/lwp_threads.h>
 
 
 typedef struct {
@@ -57,7 +56,6 @@ static int chainload_dol(const char *path) {
     GRRLIB_Exit();
 
     SYS_ResetSystem(SYS_SHUTDOWN, 0, 0);
-    __lwp_thread_stopmultitasking(NULL);
 
     for (int i = 0; i < 7; i++) {
         if (dol->text_size[i] && dol->text_start[i]) {
