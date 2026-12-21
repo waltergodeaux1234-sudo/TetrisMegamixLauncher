@@ -1,3 +1,6 @@
+permissions:
+  contents: write
+
 name: Build Wii Launcher
 
 on:
@@ -35,3 +38,14 @@ jobs:
         with:
           name: TetrisMegamixLauncher-HBC
           path: TetrisMegamixLauncher-HBC.zip
+
+      - name: Upload to Latest Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Latest Build
+          files: |
+            *.dol
+            *.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
