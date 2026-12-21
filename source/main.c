@@ -19,6 +19,8 @@ static void write_clean_xml(int title_choice) {
     fprintf(f, "    </section>\n");
     fprintf(f, "  </options>\n");
     fprintf(f, "  <patch id=\"megamix_title\">\n");
+    remove("sd:/riivolution/config/STPE01.xml");
+    remove("sd:/riivolution/config/STPP01.xml");
     if (title_choice == 1) {
         fprintf(f, "    <file external=\"/TetrisMegaMix/pp_ptitle_crimson__title_title.arc\" disc=\"/title/title.arc\" />\n");
     }
