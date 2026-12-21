@@ -1,0 +1,31 @@
+name: Build Wii Launcher
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkitppc:latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compile boot.dol
+        run: make
+
+      - name: Package HBC zip
+        run: |
+          mkdir -p dist/apps/TetrisMegamix
+          cp boot.dol dist/apps/TetrisMegamix/
+          cp meta.xml dist/apps/TetrisMegamix/
+          cd dist && zip -r ../TetrisMegamixLauncher-HBC.zip apps
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TetrisMegamixLauncher-HBC
+          path: TetrisMegamixLauncher-HBC.zip
