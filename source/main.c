@@ -12,6 +12,75 @@
 #include "config_data.h"
 #include "font_ttf.h"
 
+
+#include <ogc/machine/processor.h>
+
+static void __attribute__((noreturn)) (*reload_stub)(void) = (void (*)(void))0x80001800;
+
+typedef struct {
+    u32 text_pos[7];
+    u32 data_pos[11];
+    u32 text_start[7];
+    u32 data_start[11];
+    u32 text_size[7];
+    u32 data_size[11];
+    u32 bss_start;
+    u32 bss_size;
+    u32 entry_point;
+} dolheader;
+
+static int chainload_dol(const char *path) {
+    FILE *f = fopen(path, "rb");
+    if (!f) return 0;
+
+    fseek(f, 0, SEEK_END);
+    size_t size = (size_t)ftell(f);
+    fseek(f, 0, SEEK_SET);
+    if (size < sizeof(dolheader) || size > 0x01800000) {
+        fclose(f);
+        return 0;
+    }
+
+    u8 *buf = (u8 *)0x92000000;
+    if (fread(buf, 1, size, f) != size) {
+        fclose(f);
+        return 0;
+    }
+    fclose(f);
+
+    dolheader *dol = (dolheader *)buf;
+    void (*entry)(void) = (void (*)(void))dol->entry_point;
+
+    MP3Player_Stop();
+    ASND_End();
+    WPAD_Shutdown();
+    GRRLIB_Exit();
+
+    SYS_ResetSystem(SYS_SHUTDOWN, 0, 0);
+    __lwp_thread_stopmultitasking((void (*)(void))0);
+
+    for (int i = 0; i < 7; i++) {
+        if (dol->text_size[i] && dol->text_start[i]) {
+            memcpy((void *)dol->text_start[i], buf + dol->text_pos[i], dol->text_size[i]);
+            DCFlushRange((void *)dol->text_start[i], dol->text_size[i]);
+            ICInvalidateRange((void *)dol->text_start[i], dol->text_size[i]);
+        }
+    }
+    for (int i = 0; i < 11; i++) {
+        if (dol->data_size[i] && dol->data_start[i]) {
+            memcpy((void *)dol->data_start[i], buf + dol->data_pos[i], dol->data_size[i]);
+            DCFlushRange((void *)dol->data_start[i], dol->data_size[i]);
+        }
+    }
+    if (dol->bss_size && dol->bss_start) {
+        memset((void *)dol->bss_start, 0, dol->bss_size);
+        DCFlushRange((void *)dol->bss_start, dol->bss_size);
+    }
+
+    entry();
+    return 1;
+}
+
 #define PRESET_PATH "sd:/TetrisMegaMix/last_choices.cfg"
 #define MUSIC_PATH  "sd:/TetrisMegaMix/menu.mp3"
 
@@ -286,6 +355,12 @@ int main(void) {
                 sd_save = !sd_save;
             } else if (selected == NUM_CATS + 1) {
                 write_clean_xml(choices, sd_save);
+                if (music_fp) { fclose(music_fp); music_fp = NULL; }
+                if (has_riftwii) {
+                    chainload_dol("sd:/apps/RiftWii/boot.dol");
+                } else if (has_riivo) {
+                    chainload_dol("sd:/apps/riivolution/boot.dol");
+                }
                 break;
             } else if (selected == NUM_CATS + 2) {
                 write_clean_xml(choices, sd_save);
