@@ -3,6 +3,7 @@ $(error "Please set DEVKITPPC in your environment. export DEVKITPPC=<path to>dev
 endif
 
 include $(DEVKITPPC)/wii_rules
+export LD := $(CC)
 
 TARGET   := $(notdir $(CURDIR))
 BUILD    := build
