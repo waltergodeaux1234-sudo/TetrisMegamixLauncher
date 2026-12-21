@@ -93,7 +93,7 @@ int main(int argc, char **argv) {
         for (int i = 0; i < num_items; i++) {
             u32 color = (i == cursor) ? 0xE63946FF : 0x1D3557DD;
             GRRLIB_Rectangle(120, 180 + (i * 70), 400, 48, color, true);
-            draw_text(140, 195 + (i * 70), i==0?(title_choice?"TITLE: CRIMSON MEGAMIX":"TITLE: ORIGINAL"):i==1?(cheats_on?"CHEATS: ON":"CHEATS: OFF"):(has_riivo()?"SAVE & LAUNCH RIIVOLUTION":"SAVE & EXIT TO HBC"), 2.0f, 0xFFFFFFFF);
+            draw_text(136, 197 + (i * 70), i==0?(title_choice?"TITLE: MEGAMIX":"TITLE: ORIGINAL"):i==1?(cheats_on?"CHEATS: ON":"CHEATS: OFF"):(has_riivo()?"LAUNCH RIIVOLUTION":"SAVE & EXIT TO HBC"), 2.0f, 0xFFFFFFFF);
             if (i == cursor) {
                 GRRLIB_Rectangle(116, 176 + (i * 70), 408, 56, 0xFFFFFFFF, false);
             }
