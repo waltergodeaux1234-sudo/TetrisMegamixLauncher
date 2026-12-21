@@ -7,6 +7,7 @@
 #include <wiiuse/wpad.h>
 #include <fat.h>
 #include <grrlib.h>
+#include <unistd.h>
 #include <asndlib.h>
 #include <tremor/ivorbisfile.h>
 #include "config_data.h"
