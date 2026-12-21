@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <gccore.h>
 #include <wiiuse/wpad.h>
 #include <fat.h>
@@ -8,7 +9,14 @@
 #include "config_data.h"
 #include "font_ttf.h"
 
+static void ensure_dirs(void) {
+    mkdir("sd:/riivolution", 0777);
+    mkdir("sd:/riivolution/config", 0777);
+    mkdir("sd:/TetrisMegaMix", 0777);
+}
+
 static void write_clean_xml(int *choices, int sd_save) {
+    ensure_dirs();
     remove("sd:/riivolution/config/STPE01.xml");
     remove("sd:/riivolution/config/STPP01.xml");
 
@@ -41,9 +49,14 @@ static void write_clean_xml(int *choices, int sd_save) {
 int main(void) {
     GRRLIB_Init();
     WPAD_Init();
+    PAD_Init();
     fatInitDefault();
+    ensure_dirs();
 
-    GRRLIB_ttfFont *font = (font_ttf_size > 0) ? GRRLIB_LoadTTF(font_ttf, font_ttf_size) : NULL;
+    GRRLIB_ttfFont *font = NULL;
+    if (font_ttf_size > 0) {
+        font = GRRLIB_LoadTTF(font_ttf, font_ttf_size);
+    }
 
     int total_items = NUM_CATS + 2; // + Save Data + Save & Exit
     int choices[16] = {0};
@@ -123,7 +136,7 @@ int main(void) {
                 snprintf(line, sizeof(line), "SAVE & EXIT TO HBC");
             }
 
-            if (font) {
+            if (font != NULL) {
                 GRRLIB_PrintfTTF(86, y + 10, font, line, 22, 0xFFFFFFFF);
             }
         }
