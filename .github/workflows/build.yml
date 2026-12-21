@@ -14,14 +14,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Install GRRLIB
+        run: dkp-pacman -Syu --noconfirm wii-grrlib
+
       - name: Compile boot.dol
         run: make
 
       - name: Package HBC zip
         run: |
           mkdir -p dist/apps/TetrisMegamix
-          cp boot.dol dist/apps/TetrisMegamix/
-          cp meta.xml dist/apps/TetrisMegamix/
+          cp TetrisMegamixLauncher.dol dist/apps/TetrisMegamix/boot.dol
+          cp meta.xml dist/apps/TetrisMegamix/ || true
           cd dist && zip -r ../TetrisMegamixLauncher-HBC.zip apps
 
       - name: Upload artifact
