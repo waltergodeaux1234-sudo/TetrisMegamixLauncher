@@ -48,6 +48,7 @@ int main(void) {
     int selected = 0;
     int scroll = 0;
     const int visible = 6;
+    int cloud_x = 0;
 
     while (1) {
         WPAD_ScanPads();
@@ -88,11 +89,14 @@ int main(void) {
 
         GRRLIB_FillScreen(0x1E64E8FF);
 
-        // Simple pixel clouds
-        GRRLIB_Rectangle(60, 48, 80, 18, 0xFFFFFFFF, true);
-        GRRLIB_Rectangle(78, 36, 44, 14, 0xFFFFFFFF, true);
-        GRRLIB_Rectangle(380, 62, 96, 18, 0xFFFFFFFF, true);
-        GRRLIB_Rectangle(402, 50, 52, 14, 0xFFFFFFFF, true);
+        // Animated drifting pixel clouds
+        cloud_x = (cloud_x + 1) % 740;
+        int c1 = cloud_x - 100;
+        int c2 = ((cloud_x + 320) % 740) - 100;
+        GRRLIB_Rectangle(c1, 48, 80, 18, 0xFFFFFFFF, true);
+        GRRLIB_Rectangle(c1 + 18, 36, 44, 14, 0xFFFFFFFF, true);
+        GRRLIB_Rectangle(c2, 62, 96, 18, 0xFFFFFFFF, true);
+        GRRLIB_Rectangle(c2 + 22, 50, 52, 14, 0xFFFFFFFF, true);
 
         for (int i = 0; i < visible; i++) {
             int idx = scroll + i;
