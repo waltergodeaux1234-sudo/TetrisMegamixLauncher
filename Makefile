@@ -28,7 +28,7 @@ export OFILES_BIN :=
 export OFILES_SOURCES := $(CFILES:.c=.o)
 export OFILES := $(OFILES_BIN) $(OFILES_SOURCES)
 
-export INCLUDE := $(foreach dir,$(INCLUDES),-I$(CURDIR)/$(dir)) -I$(CURDIR)/$(BUILD)
+export INCLUDE := $(foreach dir,$(INCLUDES),-I$(CURDIR)/$(dir)) -I$(CURDIR)/$(BUILD) $(foreach dir,$(LIBDIRS),-I$(dir)/include) -I$(PORTLIBS_PATH)/ppc/include
 export LIBPATHS := $(foreach dir,$(LIBDIRS),-L$(dir)/lib)
 
 .PHONY: $(BUILD) clean
