@@ -55,30 +55,32 @@ int main(void) {
 
     while (1) {
         WPAD_ScanPads();
+        PAD_ScanPads();
         u32 down = WPAD_ButtonsDown(0);
+        u16 gdown = PAD_ButtonsDown(0);
 
-        if (down & WPAD_BUTTON_HOME) break;
-        if (down & WPAD_BUTTON_UP) {
+        if ((down & WPAD_BUTTON_HOME) || (gdown & PAD_BUTTON_START)) break;
+        if ((down & WPAD_BUTTON_UP) || (gdown & PAD_BUTTON_UP)) {
             selected = (selected - 1 + total_items) % total_items;
         }
-        if (down & WPAD_BUTTON_DOWN) {
+        if ((down & WPAD_BUTTON_DOWN) || (gdown & PAD_BUTTON_DOWN)) {
             selected = (selected + 1) % total_items;
         }
-        if (down & WPAD_BUTTON_LEFT) {
+        if ((down & WPAD_BUTTON_LEFT) || (gdown & PAD_BUTTON_LEFT)) {
             if (selected < NUM_CATS) {
                 choices[selected] = (choices[selected] - 1 + cat_counts[selected]) % cat_counts[selected];
             } else if (selected == NUM_CATS) {
                 sd_save = !sd_save;
             }
         }
-        if (down & WPAD_BUTTON_RIGHT) {
+        if ((down & WPAD_BUTTON_RIGHT) || (gdown & PAD_BUTTON_RIGHT)) {
             if (selected < NUM_CATS) {
                 choices[selected] = (choices[selected] + 1) % cat_counts[selected];
             } else if (selected == NUM_CATS) {
                 sd_save = !sd_save;
             }
         }
-        if (down & WPAD_BUTTON_A) {
+        if ((down & WPAD_BUTTON_A) || (gdown & PAD_BUTTON_A)) {
             if (selected == NUM_CATS) {
                 sd_save = !sd_save;
             } else if (selected == NUM_CATS + 1) {
