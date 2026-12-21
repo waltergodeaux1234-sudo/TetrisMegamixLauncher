@@ -28,6 +28,8 @@ typedef struct {
     u32 entry_point;
 } dolheader;
 
+static void stop_ogg_music(void);
+
 static int chainload_dol(const char *path) {
     FILE *f = fopen(path, "rb");
     if (!f) return 0;
