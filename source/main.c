@@ -6,6 +6,7 @@
 #include <fat.h>
 #include <grrlib.h>
 #include "config_data.h"
+#include "font_ttf.h"
 
 static void write_clean_xml(int *choices, int sd_save) {
     remove("sd:/riivolution/config/STPE01.xml");
@@ -42,7 +43,9 @@ int main(void) {
     WPAD_Init();
     fatInitDefault();
 
-    int total_items = NUM_CATS + 2; // + Save Data + Launch/Exit
+    GRRLIB_ttfFont *font = GRRLIB_LoadTTF(font_ttf, font_ttf_size);
+
+    int total_items = NUM_CATS + 2; // + Save Data + Save & Exit
     int choices[16] = {0};
     int sd_save = 0;
     int selected = 0;
@@ -117,13 +120,16 @@ int main(void) {
             } else {
                 snprintf(line, sizeof(line), "SAVE & EXIT TO HBC");
             }
-            // Note: uses default GRRLIB_Printf if font is loaded, or fallback bar label
-            (void)line;
+
+            if (font) {
+                GRRLIB_PrintfTTF(86, y + 10, font, line, 22, 0xFFFFFFFF);
+            }
         }
 
         GRRLIB_Render();
     }
 
+    if (font) GRRLIB_FreeTTF(font);
     GRRLIB_Exit();
     return 0;
 }
