@@ -14,9 +14,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install GRRLIB and dependencies
+      - name: Install GRRLIB
         run: |
-          dkp-pacman -Syu --noconfirm git ppc-freetype ppc-libpng ppc-libjpeg-turbo ppc-zlib wii-dev
           git clone --depth 1 https://github.com/GRRLIB/GRRLIB.git /tmp/GRRLIB
           cd /tmp/GRRLIB/GRRLIB && make clean all install
 
