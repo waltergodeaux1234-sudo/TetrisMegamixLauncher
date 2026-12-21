@@ -8,7 +8,7 @@
 #include <fat.h>
 #include <grrlib.h>
 #include <asndlib.h>
-#include <mp3player.h>
+#include <tremor/ivorbisfile.h>
 #include "config_data.h"
 #include "font_ttf.h"
 
@@ -50,7 +50,7 @@ static int chainload_dol(const char *path) {
     dolheader *dol = (dolheader *)buf;
     void (*entry)(void) = (void (*)(void))dol->entry_point;
 
-    MP3Player_Stop();
+    stop_ogg_music();
     ASND_End();
     WPAD_Shutdown();
     GRRLIB_Exit();
@@ -80,7 +80,7 @@ static int chainload_dol(const char *path) {
 }
 
 #define PRESET_PATH "sd:/TetrisMegaMix/last_choices.cfg"
-#define MUSIC_PATH  "sd:/TetrisMegaMix/menu.mp3"
+#define MUSIC_PATH  "sd:/TetrisMegaMix/menu.ogg"
 
 typedef struct {
     float x, y, speed;
@@ -211,6 +211,67 @@ static u32 hue_to_rgba(int hue) {
     return ((u32)r << 24) | ((u32)g << 16) | ((u32)b << 8) | 0xFF;
 }
 
+
+static OggVorbis_File g_vf;
+static int g_ogg_open = 0;
+static volatile int g_ogg_stop = 0;
+static lwp_t g_ogg_thread = LWP_THREAD_NULL;
+static u8 g_ogg_stack[16384] __attribute__((aligned(32)));
+static s16 g_ogg_buf[2][4096] __attribute__((aligned(32)));
+
+static void *ogg_thread_func(void *arg) {
+    (void)arg;
+    int buf_idx = 0;
+    int section = 0;
+    while (!g_ogg_stop && g_ogg_open) {
+        if (ASND_StatusVoice(0) == SND_UNUSED || ASND_StatusVoice(0) == SND_WAITING) {
+            long total = 0;
+            char *dst = (char *)g_ogg_buf[buf_idx];
+            while (total < (long)sizeof(g_ogg_buf[buf_idx]) && !g_ogg_stop) {
+                long r = ov_read(&g_vf, dst + total, (int)(sizeof(g_ogg_buf[buf_idx]) - total), &section);
+                if (r == 0) {
+                    ov_raw_seek(&g_vf, 0);
+                } else if (r < 0) {
+                    break;
+                } else {
+                    total += r;
+                }
+            }
+            if (total > 0 && !g_ogg_stop) {
+                ASND_SetVoice(0, VOICE_STEREO_16BIT, 48000, 0, g_ogg_buf[buf_idx], (int)total, 255, 255, NULL);
+                buf_idx ^= 1;
+            }
+        } else {
+            usleep(2000);
+        }
+    }
+    return NULL;
+}
+
+static void start_ogg_music(const char *path) {
+    FILE *fp = fopen(path, "rb");
+    if (!fp) return;
+    if (ov_open(fp, &g_vf, NULL, 0) < 0) {
+        fclose(fp);
+        return;
+    }
+    g_ogg_open = 1;
+    g_ogg_stop = 0;
+    LWP_CreateThread(&g_ogg_thread, ogg_thread_func, NULL, g_ogg_stack, sizeof(g_ogg_stack), 64);
+}
+
+static void stop_ogg_music(void) {
+    if (!g_ogg_open) return;
+    g_ogg_stop = 1;
+    if (g_ogg_thread != LWP_THREAD_NULL) {
+        LWP_JoinThread(g_ogg_thread, NULL);
+        g_ogg_thread = LWP_THREAD_NULL;
+    }
+    ASND_StopVoice(0);
+    ov_clear(&g_vf);
+    g_ogg_open = 0;
+}
+
 int main(void) {
     srand((unsigned int)time(NULL));
     GRRLIB_Init();
@@ -218,7 +279,6 @@ int main(void) {
     PAD_Init();
     fatInitDefault();
     ASND_Init();
-    MP3Player_Init();
     ensure_dirs();
 
     GRRLIB_ttfFont *font = NULL;
@@ -232,12 +292,8 @@ int main(void) {
     load_presets(choices, &sd_save);
 
     int has_music = file_exists(MUSIC_PATH);
-    FILE *music_fp = NULL;
     if (has_music) {
-        music_fp = fopen(MUSIC_PATH, "rb");
-        if (music_fp) {
-            MP3Player_PlayFile(music_fp, NULL, NULL);
-        }
+        start_ogg_music(MUSIC_PATH);
     }
     int has_riftwii = file_exists("sd:/apps/RiftWii/boot.dol");
     int has_riivo = file_exists("sd:/apps/riivolution/boot.dol");
@@ -353,8 +409,7 @@ int main(void) {
                 sd_save = !sd_save;
             } else if (selected == NUM_CATS + 1) {
                 write_clean_xml(choices, sd_save);
-                if (music_fp) { fclose(music_fp); music_fp = NULL; }
-                if (has_riftwii) {
+                            if (has_riftwii) {
                     chainload_dol("sd:/apps/RiftWii/boot.dol");
                 } else if (has_riivo) {
                     chainload_dol("sd:/apps/riivolution/boot.dol");
@@ -441,8 +496,7 @@ int main(void) {
     }
 
     if (font != NULL) GRRLIB_FreeTTF(font);
-    MP3Player_Stop();
-    if (music_fp) fclose(music_fp);
+    stop_ogg_music();
     ASND_End();
     GRRLIB_Exit();
     return 0;
