@@ -27,69 +27,6 @@ static void write_clean_xml(int title_choice) {
     fclose(f);
 }
 
-int main(int argc, char **argv) {
-    GRRLIB_Init();
-    WPAD_Init();
-    fatInitDefault();
-
-    int cursor = 0;
-    int title_choice = 1;   // 0 = Original, 1 = Crimson Megamix
-    int cheats_on = 0;      // 0 = Off, 1 = On
-    const int num_items = 3;
-
-    while (1) {
-        WPAD_ScanPads();
-        u32 down = WPAD_ButtonsDown(0);
-
-        if (down & WPAD_BUTTON_HOME) break;
-        if (down & WPAD_BUTTON_UP)   cursor = (cursor - 1 + num_items) % num_items;
-        if (down & WPAD_BUTTON_DOWN) cursor = (cursor + 1) % num_items;
-
-        if (down & (WPAD_BUTTON_A | WPAD_BUTTON_RIGHT | WPAD_BUTTON_LEFT)) {
-            if (cursor == 0) {
-                title_choice = !title_choice;
-            } else if (cursor == 1) {
-                cheats_on = !cheats_on;
-            } else if (cursor == 2 && (down
-cd ~/TetrisMegamixLauncher
-git init
-git add .
-git commit -m "Initial v0.1 starter"
-git branch -M main
-git remote add origin https://github.com/waltergodeaux1234-sudo/TetrisMegamixLauncher.git
-git push -u origin main
-cd ~/TetrisMegamixLauncher
-
-cat << 'EOF' > source/main.c
-#include <grrlib.h>
-#include <fat.h>
-#include <wiiuse/wpad.h>
-#include <stdlib.h>
-#include <stdio.h>
-#include <string.h>
-
-static void write_clean_xml(int title_choice) {
-    FILE *f = fopen("sd:/riivolution/tetrismegamix.xml", "w");
-    if (!f) return;
-
-    fprintf(f, "<wiidisc version=\"1\" root=\"/\">\n");
-    fprintf(f, "  <id game=\"STEE\" region=\"E\" />\n");
-    fprintf(f, "  <options>\n");
-    fprintf(f, "    <section name=\"Tetris Party Deluxe Megamix\">\n");
-    fprintf(f, "      <option name=\"Title Screen\" default=\"1\">\n");
-    fprintf(f, "        <choice name=\"Active\"><patch id=\"megamix_title\" /></choice>\n");
-    fprintf(f, "      </option>\n");
-    fprintf(f, "    </section>\n");
-    fprintf(f, "  </options>\n");
-    fprintf(f, "  <patch id=\"megamix_title\">\n");
-    if (title_choice == 1) {
-        fprintf(f, "    <file external=\"/TetrisMegaMix/pp_ptitle_crimson__title_title.arc\" disc=\"/title/title.arc\" />\n");
-    }
-    fprintf(f, "  </patch>\n");
-    fprintf(f, "</wiidisc>\n");
-    fclose(f);
-}
-
 static void draw_cloud(float x, float y) {
     u32 white = 0xFFFFFFE8;
     GRRLIB_Rectangle(x,      y + 10, 90, 24, white, true);
