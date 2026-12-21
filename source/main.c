@@ -27,6 +27,10 @@ static void write_clean_xml(int title_choice) {
     fclose(f);
 }
 
+#include "font5x7.h"
+static int fi(char c){if(c>='a'&&c<='z')c-=32;if(c==' ')return 0;if(c>='A'&&c<='Z')return 1+c-'A';if(c>='0'&&c<='9')return 27+c-'0';return c==':'?37:c=='&'?38:c=='-'?39:c=='/'?40:0;}
+static void draw_text(float x,float y,const char*t,float k,u32 col){for(;*t;x+=6*k){int i=fi(*t++);for(int c=0;c<5;c++)for(int r=0;r<7;r++)if(FONT5X7[i][c]&(1<<r))GRRLIB_Rectangle(x+c*k,y+r*k,k,k,col,1);}}
+static int has_riivo(void){FILE*f=fopen("sd:/apps/riivolution/boot.dol","rb");if(!f)return 0;fclose(f);return 1;}
 static void draw_cloud(float x, float y) {
     u32 white = 0xFFFFFFE8;
     GRRLIB_Rectangle(x,      y + 10, 90, 24, white, true);
@@ -89,6 +93,7 @@ int main(int argc, char **argv) {
         for (int i = 0; i < num_items; i++) {
             u32 color = (i == cursor) ? 0xE63946FF : 0x1D3557DD;
             GRRLIB_Rectangle(120, 180 + (i * 70), 400, 48, color, true);
+            draw_text(140, 195 + (i * 70), i==0?(title_choice?"TITLE: CRIMSON MEGAMIX":"TITLE: ORIGINAL"):i==1?(cheats_on?"CHEATS: ON":"CHEATS: OFF"):(has_riivo()?"SAVE & LAUNCH RIIVOLUTION":"SAVE & EXIT TO HBC"), 2.0f, 0xFFFFFFFF);
             if (i == cursor) {
                 GRRLIB_Rectangle(116, 176 + (i * 70), 408, 56, 0xFFFFFFFF, false);
             }
