@@ -43,7 +43,7 @@ int main(void) {
     WPAD_Init();
     fatInitDefault();
 
-    GRRLIB_ttfFont *font = GRRLIB_LoadTTF(font_ttf, font_ttf_size);
+    GRRLIB_ttfFont *font = (font_ttf_size > 0) ? GRRLIB_LoadTTF(font_ttf, font_ttf_size) : NULL;
 
     int total_items = NUM_CATS + 2; // + Save Data + Save & Exit
     int choices[16] = {0};
@@ -131,7 +131,7 @@ int main(void) {
         GRRLIB_Render();
     }
 
-    if (font) GRRLIB_FreeTTF(font);
+    if (font != NULL) GRRLIB_FreeTTF(font);
     GRRLIB_Exit();
     return 0;
 }
