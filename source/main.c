@@ -14,8 +14,8 @@
 
 
 #include <ogc/machine/processor.h>
+#include <ogc/lwp_threads.h>
 
-static void __attribute__((noreturn)) (*reload_stub)(void) = (void (*)(void))0x80001800;
 
 typedef struct {
     u32 text_pos[7];
@@ -57,7 +57,7 @@ static int chainload_dol(const char *path) {
     GRRLIB_Exit();
 
     SYS_ResetSystem(SYS_SHUTDOWN, 0, 0);
-    __lwp_thread_stopmultitasking((void (*)(void))0);
+    __lwp_thread_stopmultitasking(NULL);
 
     for (int i = 0; i < 7; i++) {
         if (dol->text_size[i] && dol->text_start[i]) {
