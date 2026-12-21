@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <sys/stat.h>
 #include <gccore.h>
 #include <wiiuse/wpad.h>
@@ -10,11 +11,32 @@
 #include "font_ttf.h"
 
 #define PRESET_PATH "sd:/TetrisMegaMix/last_choices.cfg"
+#define MUSIC_PATH  "sd:/TetrisMegaMix/menu.mp3"
+
+typedef struct {
+    float x, y, speed;
+    int shape;
+    u32 color;
+} FallingBlock;
+
+static const u32 BLOCK_COLORS[6] = {
+    0x00FFFFFF, // I - Cyan
+    0xA000F0FF, // T - Purple
+    0xFFA500FF, // L - Orange
+    0xFFFF00FF, // O - Yellow
+    0x00FF00FF, // S - Green
+    0xFF0044FF  // Z - Red/Pink
+};
 
 static void ensure_dirs(void) {
     mkdir("sd:/riivolution", 0777);
     mkdir("sd:/riivolution/config", 0777);
     mkdir("sd:/TetrisMegaMix", 0777);
+}
+
+static int file_exists(const char *path) {
+    struct stat st;
+    return (stat(path, &st) == 0);
 }
 
 static void load_presets(int *choices, int *sd_save) {
@@ -74,12 +96,54 @@ static void write_clean_xml(int *choices, int sd_save) {
     fclose(f);
 }
 
-static int file_exists(const char *path) {
-    struct stat st;
-    return (stat(path, &st) == 0);
+static void draw_mini_block(int x, int y, int shape, u32 color) {
+    int s = 10;
+    u32 alpha_col = (color & 0xFFFFFF00) | 0x88;
+    switch (shape) {
+        case 0: // I
+            GRRLIB_Rectangle(x, y, s*4, s, alpha_col, true);
+            break;
+        case 1: // T
+            GRRLIB_Rectangle(x+s, y, s, s, alpha_col, true);
+            GRRLIB_Rectangle(x, y+s, s*3, s, alpha_col, true);
+            break;
+        case 2: // L
+            GRRLIB_Rectangle(x, y, s, s*3, alpha_col, true);
+            GRRLIB_Rectangle(x+s, y+s*2, s, s, alpha_col, true);
+            break;
+        case 3: // O
+            GRRLIB_Rectangle(x, y, s*2, s*2, alpha_col, true);
+            break;
+        case 4: // S
+            GRRLIB_Rectangle(x+s, y, s*2, s, alpha_col, true);
+            GRRLIB_Rectangle(x, y+s, s*2, s, alpha_col, true);
+            break;
+        default: // Z
+            GRRLIB_Rectangle(x, y, s*2, s, alpha_col, true);
+            GRRLIB_Rectangle(x+s, y+s, s*2, s, alpha_col, true);
+            break;
+    }
+}
+
+static u32 hue_to_rgba(int hue) {
+    int h = hue % 360;
+    int sector = h / 60;
+    int f = (h % 60) * 255 / 60;
+    int q = 255 - f;
+    int r = 0, g = 0, b = 0;
+    switch (sector) {
+        case 0: r = 255; g = f;   b = 0;   break;
+        case 1: r = q;   g = 255; b = 0;   break;
+        case 2: r = 0;   g = 255; b = f;   break;
+        case 3: r = 0;   g = q;   b = 255; break;
+        case 4: r = f;   g = 0;   b = 255; break;
+        case 5: r = 255; g = 0;   b = q;   break;
+    }
+    return ((u32)r << 24) | ((u32)g << 16) | ((u32)b << 8) | 0xFF;
 }
 
 int main(void) {
+    srand((unsigned int)time(NULL));
     GRRLIB_Init();
     WPAD_Init();
     PAD_Init();
@@ -96,6 +160,27 @@ int main(void) {
     int sd_save = 0;
     load_presets(choices, &sd_save);
 
+    int has_music = file_exists(MUSIC_PATH);
+    int has_riftwii = file_exists("sd:/apps/RiftWii/boot.dol");
+    int has_riivo = file_exists("sd:/apps/riivolution/boot.dol");
+
+    FallingBlock blocks[10];
+    for (int i = 0; i < 10; i++) {
+        blocks[i].x = (float)(rand() % 600);
+        blocks[i].y = (float)(rand() % 480);
+        blocks[i].speed = 0.6f + (float)(rand() % 10) * 0.1f;
+        blocks[i].shape = rand() % 6;
+        blocks[i].color = BLOCK_COLORS[blocks[i].shape];
+    }
+
+    // Konami Code: U U D D L R L R B A
+    const int konami[10] = {1, 1, 2, 2, 3, 4, 3, 4, 5, 6};
+    int k_pos = 0;
+    int party_mode = 0;
+    int frame = 0;
+    int toast_timer = 0;
+    char toast_msg[64] = "";
+
     int selected = 0;
     int scroll = 0;
     const int visible = 9;
@@ -103,6 +188,7 @@ int main(void) {
     int stick_cooldown = 0;
 
     while (1) {
+        frame++;
         WPAD_ScanPads();
         PAD_ScanPads();
         u32 down = WPAD_ButtonsDown(0);
@@ -111,24 +197,62 @@ int main(void) {
         s8 stick_x = PAD_StickX(0);
 
         if (stick_cooldown > 0) stick_cooldown--;
+        if (toast_timer > 0) toast_timer--;
 
-        int move_up = (down & WPAD_BUTTON_UP) || (gdown & PAD_BUTTON_UP);
-        int move_down = (down & WPAD_BUTTON_DOWN) || (gdown & PAD_BUTTON_DOWN);
-        int move_left = (down & WPAD_BUTTON_LEFT) || (down & WPAD_BUTTON_MINUS) || (gdown & PAD_BUTTON_LEFT);
-        int move_right = (down & WPAD_BUTTON_RIGHT) || (down & WPAD_BUTTON_PLUS) || (gdown & PAD_BUTTON_RIGHT);
-        int press_a = (down & WPAD_BUTTON_A) || (down & WPAD_BUTTON_2) || (gdown & PAD_BUTTON_A);
-        int press_home = (down & WPAD_BUTTON_HOME) || (gdown & PAD_BUTTON_START);
+        int move_up    = (down & (WPAD_BUTTON_UP | WPAD_CLASSIC_BUTTON_UP))       || (gdown & PAD_BUTTON_UP);
+        int move_down  = (down & (WPAD_BUTTON_DOWN | WPAD_CLASSIC_BUTTON_DOWN))   || (gdown & PAD_BUTTON_DOWN);
+        int move_left  = (down & (WPAD_BUTTON_LEFT | WPAD_BUTTON_MINUS | WPAD_CLASSIC_BUTTON_LEFT))   || (gdown & PAD_BUTTON_LEFT);
+        int move_right = (down & (WPAD_BUTTON_RIGHT | WPAD_BUTTON_PLUS | WPAD_CLASSIC_BUTTON_RIGHT))  || (gdown & PAD_BUTTON_RIGHT);
+        int press_a    = (down & (WPAD_BUTTON_A | WPAD_BUTTON_2 | WPAD_CLASSIC_BUTTON_A)) || (gdown & PAD_BUTTON_A);
+        int press_b    = (down & (WPAD_BUTTON_B | WPAD_CLASSIC_BUTTON_B)) || (gdown & PAD_BUTTON_B);
+        int press_rand = (down & (WPAD_BUTTON_1 | WPAD_CLASSIC_BUTTON_X)) || (gdown & PAD_BUTTON_X);
+        int press_home = (down & (WPAD_BUTTON_HOME | WPAD_CLASSIC_BUTTON_HOME)) || (gdown & PAD_BUTTON_START);
 
         if (stick_cooldown == 0) {
-            if (stick_y > 40) { move_up = 1; stick_cooldown = 10; }
+            if (stick_y > 40)       { move_up = 1; stick_cooldown = 10; }
             else if (stick_y < -40) { move_down = 1; stick_cooldown = 10; }
             else if (stick_x < -40) { move_left = 1; stick_cooldown = 10; }
-            else if (stick_x > 40) { move_right = 1; stick_cooldown = 10; }
+            else if (stick_x > 40)  { move_right = 1; stick_cooldown = 10; }
+        }
+
+        // Check Konami Code sequence
+        int k_in = 0;
+        if (move_up) k_in = 1;
+        else if (move_down) k_in = 2;
+        else if (move_left) k_in = 3;
+        else if (move_right) k_in = 4;
+        else if (press_b) k_in = 5;
+        else if (press_a) k_in = 6;
+        if (k_in != 0) {
+            if (k_in == konami[k_pos]) {
+                k_pos++;
+                if (k_pos == 10) {
+                    party_mode = !party_mode;
+                    k_pos = 0;
+                    snprintf(toast_msg, sizeof(toast_msg), party_mode ? "PARTY MODE UNLOCKED!" : "PARTY MODE OFF");
+                    toast_timer = 150;
+                }
+            } else {
+                k_pos = (k_in == konami[0]) ? 1 : 0;
+            }
         }
 
         if (press_home) break;
-        if (move_up) selected = (selected - 1 + total_items) % total_items;
+        if (move_up)   selected = (selected - 1 + total_items) % total_items;
         if (move_down) selected = (selected + 1) % total_items;
+
+        if (press_rand) {
+            for (int i = 0; i < NUM_CATS; i++) {
+                if (cat_counts[i] > 0) choices[i] = rand() % cat_counts[i];
+            }
+            snprintf(toast_msg, sizeof(toast_msg), "RANDOMIZED MIX!");
+            toast_timer = 90;
+        } else if (press_b && k_pos == 0) {
+            for (int i = 0; i < NUM_CATS; i++) choices[i] = 0;
+            sd_save = 0;
+            snprintf(toast_msg, sizeof(toast_msg), "RESET TO DEFAULTS");
+            toast_timer = 90;
+        }
 
         if (move_left) {
             if (selected < NUM_CATS) {
@@ -151,7 +275,6 @@ int main(void) {
                 sd_save = !sd_save;
             } else if (selected == NUM_CATS + 1) {
                 write_clean_xml(choices, sd_save);
-                // Safe exit back to HBC if RiftWii/Riivolution chainload isn't linked yet
                 break;
             } else if (selected == NUM_CATS + 2) {
                 write_clean_xml(choices, sd_save);
@@ -162,23 +285,47 @@ int main(void) {
         if (selected < scroll) scroll = selected;
         if (selected >= scroll + visible) scroll = selected - visible + 1;
 
-        GRRLIB_FillScreen(0x1E64E8FF);
+        u32 sky = party_mode ? hue_to_rgba(frame * 2) : 0x1E64E8FF;
+        GRRLIB_FillScreen(sky);
 
-        // Animated drifting pixel clouds
+        // Drifting pixel clouds
         cloud_x = (cloud_x + 1) % 740;
         int c1 = cloud_x - 100;
         int c2 = ((cloud_x + 320) % 740) - 100;
-        GRRLIB_Rectangle(c1, 28, 80, 16, 0xFFFFFFFF, true);
-        GRRLIB_Rectangle(c1 + 18, 18, 44, 12, 0xFFFFFFFF, true);
-        GRRLIB_Rectangle(c2, 38, 96, 16, 0xFFFFFFFF, true);
-        GRRLIB_Rectangle(c2 + 22, 28, 52, 12, 0xFFFFFFFF, true);
+        GRRLIB_Rectangle(c1, 24, 80, 16, 0xFFFFFFFF, true);
+        GRRLIB_Rectangle(c1 + 18, 14, 44, 12, 0xFFFFFFFF, true);
+        GRRLIB_Rectangle(c2, 34, 96, 16, 0xFFFFFFFF, true);
+        GRRLIB_Rectangle(c2 + 22, 24, 52, 12, 0xFFFFFFFF, true);
+
+        // Falling background Tetris blocks
+        float speed_mult = party_mode ? 2.4f : 1.0f;
+        for (int i = 0; i < 10; i++) {
+            blocks[i].y += blocks[i].speed * speed_mult;
+            if (blocks[i].y > 500.0f) {
+                blocks[i].y = -40.0f;
+                blocks[i].x = (float)(rand() % 600);
+                blocks[i].shape = rand() % 6;
+                blocks[i].color = BLOCK_COLORS[blocks[i].shape];
+            }
+            draw_mini_block((int)blocks[i].x, (int)blocks[i].y, blocks[i].shape, blocks[i].color);
+        }
+
+        // Top status badge
+        if (font != NULL) {
+            char status[64];
+            snprintf(status, sizeof(status), "SD: OK  |  BGM: %s", has_music ? "FOUND" : "NONE");
+            GRRLIB_PrintfTTF(430, 14, font, status, 14, 0xFFFFFFCC);
+            if (toast_timer > 0) {
+                GRRLIB_PrintfTTF(24, 14, font, toast_msg, 16, 0xFFFF00FF);
+            }
+        }
 
         for (int i = 0; i < visible; i++) {
             int idx = scroll + i;
             if (idx >= total_items) break;
 
-            int y = 72 + (i * 42);
-            u32 bg = (idx == selected) ? 0xE61C5DFF : 0x0A3AA8FF;
+            int y = 64 + (i * 42);
+            u32 bg = (idx == selected) ? 0xE61C5DFF : 0x0A3AA8DD;
             GRRLIB_Rectangle(70, y, 500, 34, bg, true);
             if (idx == selected) {
                 GRRLIB_Rectangle(66, y - 3, 508, 40, 0xFFFFFFFF, false);
@@ -190,9 +337,9 @@ int main(void) {
             } else if (idx == NUM_CATS) {
                 snprintf(line, sizeof(line), "SAVE DATA: %s", sd_save ? "SD CARD" : "WII DEFAULT");
             } else if (idx == NUM_CATS + 1) {
-                if (file_exists("sd:/apps/RiftWii/boot.dol")) {
+                if (has_riftwii) {
                     snprintf(line, sizeof(line), "SAVE & LAUNCH (RIFTWII)");
-                } else if (file_exists("sd:/apps/riivolution/boot.dol")) {
+                } else if (has_riivo) {
                     snprintf(line, sizeof(line), "SAVE & LAUNCH (RIIVOLUTION)");
                 } else {
                     snprintf(line, sizeof(line), "SAVE & EXIT (NO LOADER FOUND)");
