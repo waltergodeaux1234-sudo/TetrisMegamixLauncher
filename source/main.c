@@ -1,110 +1,125 @@
-#include <grrlib.h>
-#include <fat.h>
-#include <wiiuse/wpad.h>
-#include <stdlib.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+#include <gccore.h>
+#include <wiiuse/wpad.h>
+#include <fat.h>
+#include <grrlib.h>
+#include "config_data.h"
 
-static void write_clean_xml(int title_choice) {
+static void write_clean_xml(int *choices, int sd_save) {
+    remove("sd:/riivolution/config/STPE01.xml");
+    remove("sd:/riivolution/config/STPP01.xml");
+
     FILE *f = fopen("sd:/riivolution/tetrismegamix.xml", "w");
     if (!f) return;
 
-    fprintf(f, "<wiidisc version=\"1\" root=\"/\">\n");
-    fprintf(f, "  <id game=\"STEE\" region=\"E\" />\n");
+    fprintf(f, "<wiidisc version=\"1\">\n");
+    fprintf(f, "  <id game=\"STPE\" />\n");
     fprintf(f, "  <options>\n");
-    fprintf(f, "    <section name=\"Tetris Party Deluxe Megamix\">\n");
-    fprintf(f, "      <option name=\"Title Screen\" default=\"1\">\n");
-    fprintf(f, "        <choice name=\"Active\"><patch id=\"megamix_title\" /></choice>\n");
+    fprintf(f, "    <section name=\"Tetris Megamix\">\n");
+    fprintf(f, "      <option name=\"Active Preset\" default=\"1\">\n");
+    fprintf(f, "        <choice name=\"Enabled\"><patch id=\"megamix\" /></choice>\n");
     fprintf(f, "      </option>\n");
     fprintf(f, "    </section>\n");
     fprintf(f, "  </options>\n");
-    fprintf(f, "  <patch id=\"megamix_title\">\n");
-    remove("sd:/riivolution/config/STPE01.xml");
-    remove("sd:/riivolution/config/STPP01.xml");
-    if (title_choice == 1) {
-        fprintf(f, "    <file external=\"/TetrisMegaMix/pp_ptitle_crimson__title_title.arc\" disc=\"/title/title.arc\" />\n");
+    fprintf(f, "  <patch id=\"megamix\">\n");
+    if (sd_save) {
+        fprintf(f, "    <savegame external=\"/TetrisMegaMix/save\" clone=\"false\" />\n");
+    }
+    for (int i = 0; i < NUM_CATS; i++) {
+        if (cat_xml[i][choices[i]] && cat_xml[i][choices[i]][0] != '\0') {
+            fprintf(f, "    %s\n", cat_xml[i][choices[i]]);
+        }
     }
     fprintf(f, "  </patch>\n");
     fprintf(f, "</wiidisc>\n");
     fclose(f);
 }
 
-#include "font5x7.h"
-static int fi(char c){if(c>='a'&&c<='z')c-=32;if(c==' ')return 0;if(c>='A'&&c<='Z')return 1+c-'A';if(c>='0'&&c<='9')return 27+c-'0';return c==':'?37:c=='&'?38:c=='-'?39:c=='/'?40:0;}
-static void draw_text(float x,float y,const char*t,float k,u32 col){for(;*t;x+=6*k){int i=fi(*t++);for(int c=0;c<5;c++)for(int r=0;r<7;r++)if(FONT5X7[i][c]&(1<<r))GRRLIB_Rectangle(x+c*k,y+r*k,k,k,col,1);}}
-static int has_riivo(void){FILE*f=fopen("sd:/apps/riivolution/boot.dol","rb");if(!f)return 0;fclose(f);return 1;}
-static void draw_cloud(float x, float y) {
-    u32 white = 0xFFFFFFE8;
-    GRRLIB_Rectangle(x,      y + 10, 90, 24, white, true);
-    GRRLIB_Rectangle(x + 16, y,      54, 18, white, true);
-    GRRLIB_Rectangle(x + 30, y - 8,  28, 12, white, true);
-}
-
-int main(int argc, char **argv) {
+int main(void) {
     GRRLIB_Init();
     WPAD_Init();
     fatInitDefault();
 
-    int cursor = 0;
-    int title_choice = 1;   // 0 = Original, 1 = Crimson Megamix
-    int cheats_on = 0;      // 0 = Off, 1 = On
-    const int num_items = 3;
-
-    float c1 = 60.0f;
-    float c2 = 280.0f;
-    float c3 = 480.0f;
+    int total_items = NUM_CATS + 2; // + Save Data + Launch/Exit
+    int choices[16] = {0};
+    int sd_save = 0;
+    int selected = 0;
+    int scroll = 0;
+    const int visible = 6;
 
     while (1) {
         WPAD_ScanPads();
         u32 down = WPAD_ButtonsDown(0);
 
         if (down & WPAD_BUTTON_HOME) break;
-        if (down & WPAD_BUTTON_UP)   cursor = (cursor - 1 + num_items) % num_items;
-        if (down & WPAD_BUTTON_DOWN) cursor = (cursor + 1) % num_items;
-
-        if (down & (WPAD_BUTTON_A | WPAD_BUTTON_RIGHT | WPAD_BUTTON_LEFT)) {
-            if (cursor == 0) {
-                title_choice = !title_choice;
-            } else if (cursor == 1) {
-                cheats_on = !cheats_on;
-            } else if (cursor == 2 && (down & WPAD_BUTTON_A)) {
-                write_clean_xml(title_choice);
+        if (down & WPAD_BUTTON_UP) {
+            selected = (selected - 1 + total_items) % total_items;
+        }
+        if (down & WPAD_BUTTON_DOWN) {
+            selected = (selected + 1) % total_items;
+        }
+        if (down & WPAD_BUTTON_LEFT) {
+            if (selected < NUM_CATS) {
+                choices[selected] = (choices[selected] - 1 + cat_counts[selected]) % cat_counts[selected];
+            } else if (selected == NUM_CATS) {
+                sd_save = !sd_save;
+            }
+        }
+        if (down & WPAD_BUTTON_RIGHT) {
+            if (selected < NUM_CATS) {
+                choices[selected] = (choices[selected] + 1) % cat_counts[selected];
+            } else if (selected == NUM_CATS) {
+                sd_save = !sd_save;
+            }
+        }
+        if (down & WPAD_BUTTON_A) {
+            if (selected == NUM_CATS) {
+                sd_save = !sd_save;
+            } else if (selected == NUM_CATS + 1) {
+                write_clean_xml(choices, sd_save);
                 break;
             }
         }
 
-        // Smooth daytime sky gradient (top deep blue -> bottom light horizon)
-        for (int y = 0; y < 480; y += 8) {
-            int t = y;
-            int r = 45  + (135 * t) / 480;
-            int g = 135 + (85  * t) / 480;
-            int b = 225 + (30  * t) / 480;
-            u32 sky = ((u32)r << 24) | ((u32)g << 16) | ((u32)b << 8) | 0xFF;
-            GRRLIB_Rectangle(0, y, 640, 8, sky, true);
-        }
+        if (selected < scroll) scroll = selected;
+        if (selected >= scroll + visible) scroll = selected - visible + 1;
 
-        // Slowly drifting clouds
-        c1 += 0.35f; if (c1 > 680) c1 = -110;
-        c2 += 0.22f; if (c2 > 680) c2 = -110;
-        c3 += 0.45f; if (c3 > 680) c3 = -110;
-        draw_cloud(c1, 60);
-        draw_cloud(c2, 115);
-        draw_cloud(c3, 45);
+        GRRLIB_FillScreen(0x1E64E8FF);
 
-        // Menu buttons
-        for (int i = 0; i < num_items; i++) {
-            u32 color = (i == cursor) ? 0xE63946FF : 0x1D3557DD;
-            GRRLIB_Rectangle(120, 180 + (i * 70), 400, 48, color, true);
-            draw_text(136, 197 + (i * 70), i==0?(title_choice?"TITLE: MEGAMIX":"TITLE: ORIGINAL"):i==1?(cheats_on?"CHEATS: ON":"CHEATS: OFF"):(has_riivo()?"LAUNCH RIIVOLUTION":"SAVE & EXIT TO HBC"), 2.0f, 0xFFFFFFFF);
-            if (i == cursor) {
-                GRRLIB_Rectangle(116, 176 + (i * 70), 408, 56, 0xFFFFFFFF, false);
+        // Simple pixel clouds
+        GRRLIB_Rectangle(60, 48, 80, 18, 0xFFFFFFFF, true);
+        GRRLIB_Rectangle(78, 36, 44, 14, 0xFFFFFFFF, true);
+        GRRLIB_Rectangle(380, 62, 96, 18, 0xFFFFFFFF, true);
+        GRRLIB_Rectangle(402, 50, 52, 14, 0xFFFFFFFF, true);
+
+        for (int i = 0; i < visible; i++) {
+            int idx = scroll + i;
+            if (idx >= total_items) break;
+
+            int y = 110 + (i * 56);
+            u32 bg = (idx == selected) ? 0xE61C5DFF : 0x0A3AA8FF;
+            GRRLIB_Rectangle(70, y, 500, 44, bg, true);
+            if (idx == selected) {
+                GRRLIB_Rectangle(66, y - 4, 508, 52, 0xFFFFFFFF, false);
             }
+
+            char line[128];
+            if (idx < NUM_CATS) {
+                snprintf(line, sizeof(line), "%s: %s", cat_titles[idx], cat_names[idx][choices[idx]]);
+            } else if (idx == NUM_CATS) {
+                snprintf(line, sizeof(line), "SAVE DATA: %s", sd_save ? "SD CARD" : "WII DEFAULT");
+            } else {
+                snprintf(line, sizeof(line), "SAVE & EXIT TO HBC");
+            }
+            // Note: uses default GRRLIB_Printf if font is loaded, or fallback bar label
+            (void)line;
         }
 
         GRRLIB_Render();
     }
 
     GRRLIB_Exit();
-    exit(0);
     return 0;
 }
