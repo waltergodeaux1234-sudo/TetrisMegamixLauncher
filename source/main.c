@@ -7,6 +7,8 @@
 #include <wiiuse/wpad.h>
 #include <fat.h>
 #include <grrlib.h>
+#include <asndlib.h>
+#include <mp3player.h>
 #include "config_data.h"
 #include "font_ttf.h"
 
@@ -148,6 +150,8 @@ int main(void) {
     WPAD_Init();
     PAD_Init();
     fatInitDefault();
+    ASND_Init();
+    MP3Player_Init();
     ensure_dirs();
 
     GRRLIB_ttfFont *font = NULL;
@@ -161,6 +165,13 @@ int main(void) {
     load_presets(choices, &sd_save);
 
     int has_music = file_exists(MUSIC_PATH);
+    FILE *music_fp = NULL;
+    if (has_music) {
+        music_fp = fopen(MUSIC_PATH, "rb");
+        if (music_fp) {
+            MP3Player_PlayFile(music_fp, NULL, NULL);
+        }
+    }
     int has_riftwii = file_exists("sd:/apps/RiftWii/boot.dol");
     int has_riivo = file_exists("sd:/apps/riivolution/boot.dol");
 
@@ -357,6 +368,9 @@ int main(void) {
     }
 
     if (font != NULL) GRRLIB_FreeTTF(font);
+    MP3Player_Stop();
+    if (music_fp) fclose(music_fp);
+    ASND_End();
     GRRLIB_Exit();
     return 0;
 }
