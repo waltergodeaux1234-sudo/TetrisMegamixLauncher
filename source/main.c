@@ -63,7 +63,7 @@ int main(void) {
     int sd_save = 0;
     int selected = 0;
     int scroll = 0;
-    const int visible = 6;
+    const int visible = 8;
     int cloud_x = 0;
 
     while (1) {
@@ -94,7 +94,9 @@ int main(void) {
             }
         }
         if ((down & WPAD_BUTTON_A) || (gdown & PAD_BUTTON_A)) {
-            if (selected == NUM_CATS) {
+            if (selected < NUM_CATS) {
+                choices[selected] = (choices[selected] + 1) % cat_counts[selected];
+            } else if (selected == NUM_CATS) {
                 sd_save = !sd_save;
             } else if (selected == NUM_CATS + 1) {
                 write_clean_xml(choices, sd_save);
@@ -120,11 +122,11 @@ int main(void) {
             int idx = scroll + i;
             if (idx >= total_items) break;
 
-            int y = 110 + (i * 56);
+            int y = 92 + (i * 46);
             u32 bg = (idx == selected) ? 0xE61C5DFF : 0x0A3AA8FF;
-            GRRLIB_Rectangle(70, y, 500, 44, bg, true);
+            GRRLIB_Rectangle(70, y, 500, 38, bg, true);
             if (idx == selected) {
-                GRRLIB_Rectangle(66, y - 4, 508, 52, 0xFFFFFFFF, false);
+                GRRLIB_Rectangle(66, y - 3, 508, 44, 0xFFFFFFFF, false);
             }
 
             char line[128];
@@ -137,7 +139,7 @@ int main(void) {
             }
 
             if (font != NULL) {
-                GRRLIB_PrintfTTF(86, y + 10, font, line, 22, 0xFFFFFFFF);
+                GRRLIB_PrintfTTF(86, y + 8, font, line, 20, 0xFFFFFFFF);
             }
         }
 
