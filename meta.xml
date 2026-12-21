@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<app version="1">
+  <name>Tetris Megamix Launcher</name>
+  <coder>WalterGodeaux1234</coder>
+  <version>0.1</version>
+  <release_date>20261221000000</release_date>
+  <short_description>Launcher for Tetris Party Deluxe Megamix</short_description>
+  <long_description>Custom Wii homebrew launcher for Tetris Party Deluxe Megamix.</long_description>
+</app>
