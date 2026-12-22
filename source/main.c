@@ -8,6 +8,7 @@
 #include <fat.h>
 #include <grrlib.h>
 #include <unistd.h>
+#include <sdcard/wiisd_io.h>
 #include <asndlib.h>
 #include <tremor/ivorbisfile.h>
 #include "config_data.h"
@@ -30,6 +31,29 @@ typedef struct {
 } dolheader;
 
 static void stop_ogg_music(void);
+
+static bool sd_inserted = true;
+
+static void update_sd_status(bool *has_music) {
+    bool now = __io_wiisd.isInserted();
+    if (sd_inserted && !now) {
+        stop_ogg_music();
+        fatUnmount("sd:");
+        sd_inserted = false;
+        *has_music = false;
+    } else if (!sd_inserted && now) {
+        if (fatMountSimple("sd", &__io_wiisd)) {
+            sd_inserted = true;
+            if (access("sd:/apps/TetrisMegamix/menu.ogg", R_OK) == 0) {
+                start_ogg_music("sd:/apps/TetrisMegamix/menu.ogg");
+                *has_music = true;
+            } else if (access("sd:/TetrisMegaMix/menu.ogg", R_OK) == 0) {
+                start_ogg_music("sd:/TetrisMegaMix/menu.ogg");
+                *has_music = true;
+            }
+        }
+    }
+}
 
 static int chainload_dol(const char *path) {
     FILE *f = fopen(path, "rb");
@@ -331,6 +355,7 @@ int main(void) {
     while (1) {
         frame++;
         WPAD_ScanPads();
+        update_sd_status(&has_music);
         PAD_ScanPads();
         u32 down = WPAD_ButtonsDown(0);
         u16 gdown = PAD_ButtonsDown(0);
