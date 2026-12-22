@@ -1,3 +1,4 @@
+#include <ogc/usbstorage.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -42,10 +43,11 @@ static void update_sd_status(int *has_music) {
     if (sd_inserted && !now) {
         stop_ogg_music();
         fatUnmount("sd:");
+    fatUnmount("usb:");
         sd_inserted = false;
         *has_music = 0;
     } else if (!sd_inserted && now) {
-        if (fatMountSimple("sd", &__io_wiisd)) {
+        if (fatMountSimple("sd", &__io_wiisd) || fatMountSimple("usb", &__io_usbstorage)) {
             sd_inserted = true;
             if (access("sd:/apps/TetrisMegamix/menu.ogg", R_OK) == 0) {
                 start_ogg_music("sd:/apps/TetrisMegamix/menu.ogg");
@@ -507,7 +509,7 @@ int main(void) {
         // Top status badge
         if (font != NULL) {
             char status[64];
-            snprintf(status, sizeof(status), "SD: OK  |  BGM: %s", has_music ? "FOUND" : "NONE");
+            snprintf(status, sizeof(status), "SD: OK");
             GRRLIB_PrintfTTF(430, 14, font, status, 14, 0xFFFFFFCC);
             if (toast_timer > 0) {
                 GRRLIB_PrintfTTF(24, 14, font, toast_msg, 16, 0xFFFF00FF);
