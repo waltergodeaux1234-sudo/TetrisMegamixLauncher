@@ -432,7 +432,7 @@ int main(void) {
             }
             snprintf(toast_msg, sizeof(toast_msg), "RANDOMIZED MIX!");
             toast_timer = 90;
-        } else if (press_b && k_pos == 0) {
+        } else if (press_b) {
             for (int i = 0; i < NUM_CATS; i++) choices[i] = 0;
             sd_save = 0;
             snprintf(toast_msg, sizeof(toast_msg), "RESET TO DEFAULTS");
