@@ -271,7 +271,11 @@ static void *ogg_thread_func(void *arg) {
                 }
             }
             if (total > 0 && !g_ogg_stop) {
-                ASND_SetVoice(0, VOICE_STEREO_16BIT, 48000, 0, g_ogg_buf[buf_idx], (int)total, 255, 255, NULL);
+                vorbis_info *vi = ov_info(&g_vf, -1);
+                int rate = vi ? (int)vi->rate : 48000;
+                int fmt = (vi && vi->channels == 1) ? VOICE_MONO_16BIT : VOICE_STEREO_16BIT;
+                DCFlushRange(g_ogg_buf[buf_idx], total);
+                ASND_SetVoice(0, fmt, rate, 0, g_ogg_buf[buf_idx], (int)total, 255, 255, NULL);
                 buf_idx ^= 1;
             }
         } else {
