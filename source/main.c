@@ -364,6 +364,7 @@ int main(void) {
     int party_mode = 0;
     int frame = 0;
     int toast_timer = 0;
+    int rumble_timer = 0;
     char toast_msg[64] = "";
 
     int selected = 0;
@@ -441,6 +442,14 @@ int main(void) {
             toast_timer = 90;
         }
 
+        if (rumble_timer > 0) {
+            rumble_timer--;
+            if (rumble_timer == 0) WPAD_Rumble(0, 0);
+        }
+        if (move_up || move_down || move_left || move_right || press_rand || press_b) {
+            WPAD_Rumble(0, 1);
+            rumble_timer = 4;
+        }
         if (move_left) {
             if (selected < NUM_CATS) {
                 choices[selected] = (choices[selected] - 1 + cat_counts[selected]) % cat_counts[selected];
