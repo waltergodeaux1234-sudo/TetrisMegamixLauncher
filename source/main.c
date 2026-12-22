@@ -44,6 +44,7 @@ static void update_sd_status(int *has_music) {
         stop_ogg_music();
         fatUnmount("sd:");
     fatUnmount("usb:");
+    fatUnmount("usb:");
         sd_inserted = false;
         *has_music = 0;
     } else if (!sd_inserted && now) {
