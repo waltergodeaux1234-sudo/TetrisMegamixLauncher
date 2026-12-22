@@ -13,7 +13,7 @@ INCLUDES := include
 
 CFLAGS   := -g -O2 -Wall $(MACHDEP) $(INCLUDE)
 CXXFLAGS := $(CFLAGS)
-LDFLAGS  := -g $(MACHDEP) -Wl,-Map,$(notdir $@).map
+LDFLAGS  := -g $(MACHDEP) -Wl,--section-start,.init=0x80C00000 -Wl,-Map,$(notdir $@).map
 
 LIBS     := -lgrrlib -lfreetype -lbz2 -lbrotlidec -lbrotlicommon -lpngu -lpng -lz -lfat -lwiiuse -lbte -lvorbisidec -logg -lasnd -logc -lm
 LIBDIRS  := $(PORTLIBS) $(LIBOGC)
