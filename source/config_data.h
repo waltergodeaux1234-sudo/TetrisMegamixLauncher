@@ -281,8 +281,12 @@ static const char* cat_6_xml[] = {
     "<patch id=\"p143\">\n    <file external=\"/TetrisMegaMix/pp_ptitle_purple__title_title.arc\" disc=\"/title/title.arc\" />\n  </patch>",
 };
 
-static const int NUM_CATS = 6;
-static const char* cat_titles[] = { "Block Styles", "Backgrounds", "Music", "Pro Rules", "Multiplayer", "Title Screen" };
-static const int cat_counts[] = { 70, 10, 11, 18, 6, 10 };
-static const char** cat_names[] = { cat_0_names, cat_1_names, cat_3_names, cat_4_names, cat_5_names, cat_6_names };
-static const char** cat_xml[] = { cat_0_xml, cat_1_xml, cat_3_xml, cat_4_xml, cat_5_xml, cat_6_xml };
+
+static const char* cat_7_names[] = { "Off", "On (100%)" };
+static const char* cat_7_xml[] = { "", "" };
+
+static const int NUM_CATS = 7;
+static const char* cat_titles[] = { "Block Styles", "Backgrounds", "Music", "Pro Rules", "Multiplayer", "Title Screen", "100% Achievements" };
+static const int cat_counts[] = { 70, 10, 11, 18, 6, 10, 2 };
+static const char** cat_names[] = { cat_0_names, cat_1_names, cat_3_names, cat_4_names, cat_5_names, cat_6_names, cat_7_names };
+static const char** cat_xml[] = { cat_0_xml, cat_1_xml, cat_3_xml, cat_4_xml, cat_5_xml, cat_6_xml, cat_7_xml };
