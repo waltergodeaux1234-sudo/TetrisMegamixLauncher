@@ -459,6 +459,7 @@ int main(void) {
             WPAD_Rumble(0, 1);
             rumble_timer = 4;
         }
+        if (selected == 6) selected = move_up ? 5 : 7;
         if (move_left) {
             if (selected < NUM_CATS) {
                 choices[selected] = (choices[selected] - 1 + cat_counts[selected]) % cat_counts[selected];
@@ -546,6 +547,7 @@ int main(void) {
             }
 
             char line[128];
+            if (idx == 6) continue;
             if (idx < NUM_CATS) {
                 snprintf(line, sizeof(line), "%s: %s", cat_titles[idx], cat_names[idx][choices[idx]]);
             } else if (idx == NUM_CATS) {
