@@ -1,11 +1,14 @@
-# TetrisMegamixLauncher
+# Tetris Party Deluxe Megamix Launcher
 
-**Status: Work in progress — not ready for use yet.**
+Custom Wii homebrew launcher for **Tetris Party Deluxe Megamix**.
 
-Custom Wii homebrew launcher for *Tetris Party Deluxe Megamix*. Currently under active development.
+## Requirements
+Before launching the game, make sure your Wii SD card has:
+* **RiftWii** installed at `sd:/apps/RiftWii/boot.dol`
+* **d2x cIOS v11 beta 3+** (if loading from SD/USB without a disc)
+* The **`riivolution/`** mod folder on the root of your SD card
 
-## Credits & Music Attribution
-* **"Kawaii Kitsune"** by Kevin MacLeod (`incompetech.com`) — Licensed under Creative Commons: By Attribution 3.0 License (`http://creativecommons.org/licenses/by/3.0/`)
-
-## Credits & Music Attribution
-* **"Kawaii Kitsune"** by Kevin MacLeod (`incompetech.com`) — Licensed under Creative Commons: By Attribution 3.0 License (`http://creativecommons.org/licenses/by/3.0/`)
+## Installation
+1. Download the latest **`TetrisMegamixLauncher-HBC.zip`** from **Releases**.
+2. Extract the `apps/TetrisMegamix/` folder to the `apps/` folder on your Wii SD card.
+3. Launch **Tetris Megamix Launcher** from the Homebrew Channel.
