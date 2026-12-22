@@ -500,7 +500,7 @@ int main(void) {
             GRRLIB_PrintfTTF(430, 14, font, status, 14, 0xFFFFFFCC);
             if (toast_timer > 0) {
                 GRRLIB_PrintfTTF(24, 14, font, toast_msg, 16, 0xFFFF00FF);
-            }
+            } else { GRRLIB_PrintfTTF(24, 14, font, \"by waltergodeaux1234\", 14, 0xFFFFFFCC); }
         }
 
         for (int i = 0; i < visible; i++) {
