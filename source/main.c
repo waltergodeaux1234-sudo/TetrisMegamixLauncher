@@ -32,24 +32,27 @@ typedef struct {
 
 static void stop_ogg_music(void);
 
+static void start_ogg_music(const char *path);
+static void stop_ogg_music(void);
+
 static bool sd_inserted = true;
 
-static void update_sd_status(bool *has_music) {
+static void update_sd_status(int *has_music) {
     bool now = __io_wiisd.isInserted();
     if (sd_inserted && !now) {
         stop_ogg_music();
         fatUnmount("sd:");
         sd_inserted = false;
-        *has_music = false;
+        *has_music = 0;
     } else if (!sd_inserted && now) {
         if (fatMountSimple("sd", &__io_wiisd)) {
             sd_inserted = true;
             if (access("sd:/apps/TetrisMegamix/menu.ogg", R_OK) == 0) {
                 start_ogg_music("sd:/apps/TetrisMegamix/menu.ogg");
-                *has_music = true;
+                *has_music = 1;
             } else if (access("sd:/TetrisMegaMix/menu.ogg", R_OK) == 0) {
                 start_ogg_music("sd:/TetrisMegaMix/menu.ogg");
-                *has_music = true;
+                *has_music = 1;
             }
         }
     }
