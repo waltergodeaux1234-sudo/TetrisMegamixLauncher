@@ -28,7 +28,7 @@ jobs:
       - name: Package HBC zip
         run: |
           mkdir -p dist/apps/TetrisMegamix
-          cp boot.dol dist/apps/TetrisMegamix/boot.dol
+          cp TetrisMegamixLauncher.dol dist/apps/TetrisMegamix/boot.dol
           cp meta.xml dist/apps/TetrisMegamix/ || true
           cp icon.png dist/apps/TetrisMegamix/ || true
           cp menu.ogg dist/apps/TetrisMegamix/ || true
