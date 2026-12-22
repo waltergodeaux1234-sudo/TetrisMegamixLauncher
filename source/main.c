@@ -86,6 +86,8 @@ static int chainload_dol(const char *path) {
     GRRLIB_Exit();
     unsigned int level;
     _CPU_ISR_Disable(level);
+    (void)level;
+    extern void __exception_closeall(void);
     __exception_closeall();
 
     SYS_ResetSystem(SYS_SHUTDOWN, 0, 0);
