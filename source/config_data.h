@@ -285,8 +285,18 @@ static const char* cat_6_xml[] = {
 static const char* cat_7_names[] = { "Off", "On (100%)" };
 static const char* cat_7_xml[] = { "", "" };
 
-static const int NUM_CATS = 7;
-static const char* cat_titles[] = { "Block Styles", "Backgrounds", "Music", "Pro Rules", "Multiplayer", "Title Screen", "100% Achievements" };
-static const int cat_counts[] = { 70, 10, 11, 18, 6, 10, 2 };
-static const char** cat_names[] = { cat_0_names, cat_1_names, cat_3_names, cat_4_names, cat_5_names, cat_6_names, cat_7_names };
-static const char** cat_xml[] = { cat_0_xml, cat_1_xml, cat_3_xml, cat_4_xml, cat_5_xml, cat_6_xml, cat_7_xml };
+
+static const char* cat_8_names[] = { "Off", "On (Buzz!)" };
+static const char* cat_8_xml[] = { "", "" };
+static const char* cat_9_names[] = { "Chill", "Normal", "HYPER", "Ludicrous" };
+static const char* cat_9_xml[] = { "", "", "", "" };
+static const char* cat_10_names[] = { "Classic Blue", "Midnight", "Vaporwave", "Rainbow" };
+static const char* cat_10_xml[] = { "", "", "", "" };
+static const char* cat_11_names[] = { "On", "Muted" };
+static const char* cat_11_xml[] = { "", "" };
+
+static const int NUM_CATS = 11;
+static const char* cat_titles[] = { "Block Styles", "Backgrounds", "Music", "Pro Rules", "Multiplayer", "Title Screen", "100% Achievements", "Rumble Chaos", "Block Rain Speed", "Sky Theme", "Menu Music" };
+static const int cat_counts[] = { 70, 10, 11, 18, 6, 10, 2, 2, 4, 4, 2 };
+static const char** cat_names[] = { cat_0_names, cat_1_names, cat_3_names, cat_4_names, cat_5_names, cat_6_names, cat_7_names, cat_8_names, cat_9_names, cat_10_names, cat_11_names };
+static const char** cat_xml[] = { cat_0_xml, cat_1_xml, cat_3_xml, cat_4_xml, cat_5_xml, cat_6_xml, cat_7_xml, cat_8_xml, cat_9_xml, cat_10_xml, cat_11_xml };
