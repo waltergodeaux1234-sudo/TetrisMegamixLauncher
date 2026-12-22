@@ -28,9 +28,10 @@ jobs:
       - name: Package HBC zip
         run: |
           mkdir -p dist/apps/TetrisMegamix
-          cp TetrisMegamixLauncher.dol dist/apps/TetrisMegamix/boot.dol
+          cp boot.dol dist/apps/TetrisMegamix/boot.dol
           cp meta.xml dist/apps/TetrisMegamix/ || true
           cp icon.png dist/apps/TetrisMegamix/ || true
+          cp menu.ogg dist/apps/TetrisMegamix/ || true
           cd dist && zip -r ../TetrisMegamixLauncher-HBC.zip apps
 
       - name: Upload artifact
@@ -45,7 +46,6 @@ jobs:
           tag_name: latest
           name: Latest Build
           files: |
-            *.dol
             *.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
