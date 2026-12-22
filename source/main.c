@@ -108,6 +108,13 @@ static int chainload_dol(const char *path) {
         DCFlushRange((void *)dol->bss_start, dol->bss_size);
     }
 
+    WPAD_Shutdown();
+    ASND_End();
+    fatUnmount("sd:");
+    __IOS_ShutdownSubsystems();
+    u32 level;
+    _CPU_ISR_Disable(level);
+    (void)level;
     entry();
     return 1;
 }
