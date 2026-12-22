@@ -82,6 +82,8 @@ static int chainload_dol(const char *path) {
 
     stop_ogg_music();
     ASND_End();
+    for (int r = 0; r < 4; r++) WPAD_Rumble(r, 0);
+    VIDEO_SetBlack(TRUE); VIDEO_Flush(); VIDEO_WaitVSync();
     WPAD_Shutdown();
     GRRLIB_Exit();
     unsigned int level;
@@ -357,7 +359,6 @@ int main(void) {
     // Konami Code: U U D D L R L R B A
     const int konami[11] = {1, 1, 2, 2, 3, 4, 3, 4, 5, 6, 7};
     int k_pos = 0;
-    int konami_unlocked = 0;
     int party_mode = 0;
     int frame = 0;
     int toast_timer = 0;
@@ -375,10 +376,6 @@ int main(void) {
         update_sd_status(&has_music);
         PAD_ScanPads();
         u32 down = WPAD_ButtonsDown(0) | WPAD_ButtonsDown(1) | WPAD_ButtonsDown(2) | WPAD_ButtonsDown(3);
-        if (down & WPAD_BUTTON_1) { choices[7] = !choices[7]; snprintf(toast_msg, sizeof(toast_msg), choices[7] ? "RUMBLE CHAOS: ON!" : "RUMBLE CHAOS: OFF"); toast_timer = 90; if (choices[7]) WPAD_Rumble(0, 1); else WPAD_Rumble(0, 0); }
-        if (down & WPAD_BUTTON_2) { choices[8] = (choices[8] + 1) % 4; snprintf(toast_msg, sizeof(toast_msg), "RAIN SPEED: %s", cat_names[8][choices[8]]); toast_timer = 90; }
-        if ((down & WPAD_BUTTON_PLUS) && konami_unlocked) { choices[9] = (choices[9] + 1) % 4; snprintf(toast_msg, sizeof(toast_msg), "SKY THEME: %s", cat_names[9][choices[9]]); toast_timer = 90; }
-        if (down & WPAD_BUTTON_MINUS) { choices[10] = !choices[10]; snprintf(toast_msg, sizeof(toast_msg), choices[10] ? "MUSIC: MUTED" : "MUSIC: ON"); toast_timer = 90; }
         u16 gdown = PAD_ButtonsDown(0);
         s8 stick_y = PAD_StickY(0);
         s8 stick_x = PAD_StickX(0);
@@ -409,15 +406,14 @@ int main(void) {
         else if (move_left) k_in = 3;
         else if (move_right) k_in = 4;
         else if (press_b) k_in = 5;
-        else if (press_a && konami_unlocked) k_in = 6;
+        else if (press_a) k_in = 6;
         else if ((down & WPAD_BUTTON_PLUS) || (gdown & PAD_BUTTON_START)) k_in = 7;
         if (k_in != 0) {
             if (k_in == konami[k_pos]) {
                 k_pos++;
-                if (k_pos == 11) {
+                if (0) {
                     choices[6] = 1;
-                        konami_unlocked = 1;
-                    k_pos = 0;
+                                            k_pos = 0;
                     snprintf(toast_msg, sizeof(toast_msg), "WOW");
                     toast_timer = 120;
                 }
