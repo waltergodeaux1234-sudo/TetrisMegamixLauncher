@@ -452,7 +452,7 @@ int main(void) {
                 } else if (has_riivo) {
                     chainload_dol("sd:/apps/riivolution/boot.dol");
                 } else {
-                    snprintf(toast_msg, sizeof(toast_msg), \"RiftWii/Riivolution not found!\");
+                    snprintf(toast_msg, sizeof(toast_msg), "RiftWii/Riivolution not found!");
                     toast_timer = 180;
                 }
                 break;
