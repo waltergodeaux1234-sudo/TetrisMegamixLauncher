@@ -316,6 +316,7 @@ int main(void) {
     PAD_Init();
     fatInitDefault();
     ASND_Init();
+    ASND_Pause(0);
     ensure_dirs();
 
     GRRLIB_ttfFont *font = NULL;
