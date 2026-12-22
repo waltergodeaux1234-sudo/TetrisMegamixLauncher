@@ -60,8 +60,16 @@ static void update_sd_status(int *has_music) {
     }
 }
 
-static int write_riftwii_autorun();
-                    chainload_dol(const char *path) {
+static void write_riftwii_autorun(void) {
+    FILE *f = fopen("sd:/riftwii/autorun.txt", "w");
+    if (f) {
+        fprintf(f, "disc\nxml /riivolution/tetrismegamix.xml\nboot\n");
+        fclose(f);
+    }
+}
+
+static int chainload_dol(const char *path) {
+    write_riftwii_autorun();
     FILE *f = fopen(path, "rb");
     if (!f) return 0;
 
@@ -318,14 +326,6 @@ static void stop_ogg_music(void) {
     ASND_StopVoice(0);
     ov_clear(&g_vf);
     g_ogg_open = 0;
-}
-
-static void write_riftwii_autorun(void) {
-    FILE *f = fopen("sd:/riftwii/autorun.txt", "w");
-    if (f) {
-        fprintf(f, "disc\nxml /riivolution/tetrismegamix.xml\nboot\n");
-        fclose(f);
-    }
 }
 
 int main(void) {
