@@ -374,7 +374,11 @@ int main(void) {
         WPAD_ScanPads();
         update_sd_status(&has_music);
         PAD_ScanPads();
-        u32 down = WPAD_ButtonsDown(0);
+        u32 down = WPAD_ButtonsDown(0) | WPAD_ButtonsDown(1) | WPAD_ButtonsDown(2) | WPAD_ButtonsDown(3);
+        if (down & WPAD_BUTTON_1) { choices[7] = !choices[7]; snprintf(toast_msg, sizeof(toast_msg), choices[7] ? "RUMBLE CHAOS: ON!" : "RUMBLE CHAOS: OFF"); toast_timer = 90; if (choices[7]) WPAD_Rumble(0, 1); else WPAD_Rumble(0, 0); }
+        if (down & WPAD_BUTTON_2) { choices[8] = (choices[8] + 1) % 4; snprintf(toast_msg, sizeof(toast_msg), "RAIN SPEED: %s", cat_names[8][choices[8]]); toast_timer = 90; }
+        if (down & WPAD_BUTTON_PLUS) { choices[9] = (choices[9] + 1) % 4; snprintf(toast_msg, sizeof(toast_msg), "SKY THEME: %s", cat_names[9][choices[9]]); toast_timer = 90; }
+        if (down & WPAD_BUTTON_MINUS) { choices[10] = !choices[10]; snprintf(toast_msg, sizeof(toast_msg), choices[10] ? "MUSIC: MUTED" : "MUSIC: ON"); toast_timer = 90; }
         u16 gdown = PAD_ButtonsDown(0);
         s8 stick_y = PAD_StickY(0);
         s8 stick_x = PAD_StickX(0);
