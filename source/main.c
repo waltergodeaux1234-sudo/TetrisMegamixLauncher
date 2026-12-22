@@ -410,10 +410,10 @@ int main(void) {
             if (k_in == konami[k_pos]) {
                 k_pos++;
                 if (k_pos == 10) {
-                    party_mode = !party_mode;
+                    choices[6] = 1;
                     k_pos = 0;
-                    snprintf(toast_msg, sizeof(toast_msg), party_mode ? "PARTY MODE UNLOCKED!" : "PARTY MODE OFF");
-                    toast_timer = 150;
+                    snprintf(toast_msg, sizeof(toast_msg), "WOW");
+                    toast_timer = 120;
                 }
             } else {
                 k_pos = (k_in == konami[0]) ? 1 : 0;
