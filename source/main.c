@@ -414,7 +414,7 @@ int main(void) {
         if (k_in != 0) {
             if (k_in == konami[k_pos]) {
                 k_pos++;
-                if (0) {
+                if (k_pos == 11) {
                     choices[6] = 1;
                                             k_pos = 0;
                     snprintf(toast_msg, sizeof(toast_msg), "WOW");
