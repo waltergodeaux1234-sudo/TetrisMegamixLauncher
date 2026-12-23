@@ -185,6 +185,17 @@ static void save_presets(int *choices, int sd_save) {
     fclose(f);
 }
 
+static int is_ach_unlocked(void) {
+    FILE *f = fopen("sd:/TetrisMegaMix/ach_unlocked.txt", "r");
+    if (f) { fclose(f); return 1; }
+    return 0;
+}
+static void set_ach_unlocked(void) {
+    ensure_dirs();
+    FILE *f = fopen("sd:/TetrisMegaMix/ach_unlocked.txt", "w");
+    if (f) { fprintf(f, "1\n"); fclose(f); }
+}
+
 static void write_clean_xml(int *choices, int sd_save) {
     ensure_dirs();
     save_presets(choices, sd_save);
@@ -353,7 +364,7 @@ int main(void) {
     int total_items = NUM_CATS + 3; // + Save Data + Save & Launch + Save & Exit
     int choices[16] = {0};
     int sd_save = 0;
-    load_presets(choices, &sd_save);
+    load_presets(choices, &sd_save); if (is_ach_unlocked()) choices[6] = 1;
 
     int has_app_music = file_exists("sd:/apps/TetrisMegamix/menu.ogg");
     int has_music = has_app_music || file_exists(MUSIC_PATH);
@@ -431,7 +442,7 @@ int main(void) {
             if (k_in == konami[k_pos]) {
                 k_pos++;
                 if (k_pos == 11) {
-                    choices[6] = 1; save_presets(choices, sd_save);
+                    choices[6] = 1; set_ach_unlocked(); save_presets(choices, sd_save);
                                             k_pos = 0;
                     snprintf(toast_msg, sizeof(toast_msg), "100% ACHIEVEMENTS UNLOCKED!");
                     toast_timer = 120;
@@ -452,7 +463,7 @@ int main(void) {
             snprintf(toast_msg, sizeof(toast_msg), "RANDOMIZED MIX!");
             toast_timer = 90;
         } else if (press_b) {
-            for (int i = 0; i < NUM_CATS; i++) choices[i] = 0;
+            for (int i = 0; i < NUM_CATS; i++) choices[i] = 0; if (is_ach_unlocked()) choices[6] = 1;
             sd_save = 0;
             snprintf(toast_msg, sizeof(toast_msg), "RESET TO DEFAULTS");
             toast_timer = 90;
