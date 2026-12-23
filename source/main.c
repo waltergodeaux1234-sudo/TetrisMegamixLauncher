@@ -431,9 +431,9 @@ int main(void) {
             if (k_in == konami[k_pos]) {
                 k_pos++;
                 if (k_pos == 11) {
-                    choices[6] = 1;
+                    choices[6] = 1; save_presets(choices, sd_save);
                                             k_pos = 0;
-                    snprintf(toast_msg, sizeof(toast_msg), "WOW");
+                    snprintf(toast_msg, sizeof(toast_msg), "100% ACHIEVEMENTS UNLOCKED!");
                     toast_timer = 120;
                 }
             } else {
