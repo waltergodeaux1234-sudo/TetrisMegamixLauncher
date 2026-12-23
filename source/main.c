@@ -312,7 +312,7 @@ static void *ogg_thread_func(void *arg) {
                 int rate = vi ? (int)vi->rate : 48000;
                 int fmt = (vi && vi->channels == 1) ? VOICE_MONO_16BIT : VOICE_STEREO_16BIT;
                 DCFlushRange(g_ogg_buf[buf_idx], total);
-                ASND_SetVoice(0, fmt, rate, 0, g_ogg_buf[buf_idx], (int)total, 255, 255, NULL);
+                int vol = (choices[10] == 0) ? 255 : 0; ASND_SetVoice(0, fmt, rate, 0, g_ogg_buf[buf_idx], (int)total, vol, vol, NULL);
                 buf_idx ^= 1;
             }
         } else {
@@ -518,7 +518,7 @@ int main(void) {
         if (selected >= scroll + visible) scroll = selected - visible + 1;
 
         u32 bg_palette[6] = {0x1E64E8FF, 0x0B132BFF, 0x2D1B4EFF, 0x0F3D3EFF, 0x4A1C40FF, 0x111111FF};
-        u32 sky = party_mode ? hue_to_rgba(frame * 2) : bg_palette[choices[0] % 6];
+        u32 sky = party_mode ? hue_to_rgba(frame * 2) : bg_palette[choices[9] % 6];
         GRRLIB_FillScreen(sky);
 
         // Drifting pixel clouds
@@ -531,7 +531,7 @@ int main(void) {
         GRRLIB_Rectangle(c2 + 22, 24, 52, 12, 0xFFFFFFFF, true);
 
         // Falling background Tetris blocks
-        float speed_mult = party_mode ? 2.4f : (0.6f + (float)choices[1] * 0.5f);
+        float speed_mult = party_mode ? 2.4f : (0.6f + (float)choices[8] * 0.5f);
         for (int i = 0; i < 10; i++) {
             blocks[i].y += blocks[i].speed * speed_mult;
             if (blocks[i].y > 500.0f) {
