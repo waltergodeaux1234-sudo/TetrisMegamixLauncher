@@ -413,13 +413,13 @@ int main(void) {
 
         // Check Konami Code sequence
         int k_in = 0;
-        if (move_up) k_in = 1;
+        if ((down & WPAD_BUTTON_PLUS) || (gdown & PAD_BUTTON_START)) k_in = 7;
+        else if (move_up) k_in = 1;
         else if (move_down) k_in = 2;
         else if (move_left) k_in = 3;
         else if (move_right) k_in = 4;
         else if (press_b) k_in = 5;
         else if (press_a) k_in = 6;
-        else if ((down & WPAD_BUTTON_PLUS) || (gdown & PAD_BUTTON_START)) k_in = 7;
         if (k_in != 0) {
             if (k_in == konami[k_pos]) {
                 k_pos++;
