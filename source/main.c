@@ -209,7 +209,14 @@ static void write_clean_xml(int *choices, int sd_save) {
     }
     for (int i = 0; i < NUM_CATS; i++) {
         if (cat_xml[i][choices[i]] && cat_xml[i][choices[i]][0] != '\0') {
-            fprintf(f, "    %s\n", cat_xml[i][choices[i]]);
+            const char *entry = cat_xml[i][choices[i]];
+            const char *start = strchr(entry, '>');
+            const char *end = strstr(entry, "</patch>");
+            if (start && end && end > start + 1) {
+                fprintf(f, "    %.*s\n", (int)(end - (start + 1)), start + 1);
+            } else {
+                fprintf(f, "    %s\n", entry);
+            }
         }
     }
     fprintf(f, "  </patch>\n");
