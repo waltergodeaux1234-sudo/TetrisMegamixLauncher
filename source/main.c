@@ -197,8 +197,6 @@ static void set_ach_unlocked(void) {
 }
 
 static void write_clean_xml(int *choices, int sd_save) {
-    ensure_dirs();
-    save_presets(choices, sd_save);
     remove("sd:/riivolution/config/STPE01.xml");
     remove("sd:/riivolution/config/STPP01.xml");
 
@@ -209,28 +207,39 @@ static void write_clean_xml(int *choices, int sd_save) {
     fprintf(f, "  <id game=\"STP\" />\n");
     fprintf(f, "  <options>\n");
     fprintf(f, "    <section name=\"Tetris Megamix\">\n");
-    fprintf(f, "      <option name=\"Active Preset\" default=\"1\">\n");
-    fprintf(f, "        <choice name=\"Enabled\"><patch id=\"megamix\" /></choice>\n");
-    fprintf(f, "      </option>\n");
+    if (sd_save) {
+        fprintf(f, "      <option name=\"SD Save\" default=\"1\">\n");
+        fprintf(f, "        <choice name=\"Enabled\"><patch id=\"sd_save\" /></choice>\n");
+        fprintf(f, "      </option>\n");
+    }
+    for (int i = 0; i < NUM_CATS; i++) {
+        if (cat_xml[i][choices[i]] && cat_xml[i][choices[i]][0] != '\0') {
+            fprintf(f, "      <option name=\"%s\" default=\"1\">\n", cat_titles[i]);
+            fprintf(f, "        <choice name=\"%s\"><patch id=\"cat_%d\" /></choice>\n", cat_names[i][choices[i]], i);
+            fprintf(f, "      </option>\n");
+        }
+    }
     fprintf(f, "    </section>\n");
     fprintf(f, "  </options>\n");
-    fprintf(f, "  <patch id=\"megamix\">\n");
     if (sd_save) {
+        fprintf(f, "  <patch id=\"sd_save\">\n");
         fprintf(f, "    <savegame external=\"/TetrisMegaMix/save\" clone=\"false\" />\n");
+        fprintf(f, "  </patch>\n");
     }
     for (int i = 0; i < NUM_CATS; i++) {
         if (cat_xml[i][choices[i]] && cat_xml[i][choices[i]][0] != '\0') {
             const char *entry = cat_xml[i][choices[i]];
             const char *start = strchr(entry, '>');
             const char *end = strstr(entry, "</patch>");
+            fprintf(f, "  <patch id=\"cat_%d\">\n", i);
             if (start && end && end > start + 1) {
                 fprintf(f, "    %.*s\n", (int)(end - (start + 1)), start + 1);
             } else {
                 fprintf(f, "    %s\n", entry);
             }
+            fprintf(f, "  </patch>\n");
         }
     }
-    fprintf(f, "  </patch>\n");
     fprintf(f, "</wiidisc>\n");
     fclose(f);
 }
