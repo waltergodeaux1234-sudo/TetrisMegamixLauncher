@@ -398,11 +398,11 @@ int main(void) {
         int move_up    = (down & (WPAD_BUTTON_UP | WPAD_CLASSIC_BUTTON_UP))       || (gdown & PAD_BUTTON_UP);
         int move_down  = (down & (WPAD_BUTTON_DOWN | WPAD_CLASSIC_BUTTON_DOWN))   || (gdown & PAD_BUTTON_DOWN);
         int move_left  = (down & (WPAD_BUTTON_LEFT | WPAD_BUTTON_MINUS | WPAD_CLASSIC_BUTTON_LEFT))   || (gdown & PAD_BUTTON_LEFT);
-        int move_right = (down & (WPAD_BUTTON_RIGHT | WPAD_BUTTON_PLUS | WPAD_CLASSIC_BUTTON_RIGHT))  || (gdown & PAD_BUTTON_RIGHT);
+        int move_right = (down & (WPAD_BUTTON_RIGHT | WPAD_CLASSIC_BUTTON_RIGHT))  || (gdown & PAD_BUTTON_RIGHT);
         int press_a    = (down & (WPAD_BUTTON_A | WPAD_BUTTON_2 | WPAD_CLASSIC_BUTTON_A)) || (gdown & PAD_BUTTON_A);
         int press_b    = (down & (WPAD_BUTTON_B | WPAD_CLASSIC_BUTTON_B)) || (gdown & PAD_BUTTON_B);
         int press_rand = (down & (WPAD_BUTTON_1 | WPAD_CLASSIC_BUTTON_X)) || (gdown & PAD_BUTTON_X);
-        int press_home = (down & (WPAD_BUTTON_HOME | WPAD_CLASSIC_BUTTON_HOME)) || (gdown & PAD_BUTTON_START);
+        int press_home = (down & (WPAD_BUTTON_HOME | WPAD_CLASSIC_BUTTON_HOME));
 
         if (stick_cooldown == 0) {
             if (stick_y > 40)       { move_up = 1; stick_cooldown = 10; }
