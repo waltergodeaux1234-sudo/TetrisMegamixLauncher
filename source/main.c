@@ -284,6 +284,7 @@ static u32 hue_to_rgba(int hue) {
 
 static OggVorbis_File g_vf;
 static int g_ogg_open = 0;
+static volatile int g_menu_music_on = 1;
 static volatile int g_ogg_stop = 0;
 static lwp_t g_ogg_thread = LWP_THREAD_NULL;
 static u8 g_ogg_stack[16384] __attribute__((aligned(32)));
@@ -312,7 +313,7 @@ static void *ogg_thread_func(void *arg) {
                 int rate = vi ? (int)vi->rate : 48000;
                 int fmt = (vi && vi->channels == 1) ? VOICE_MONO_16BIT : VOICE_STEREO_16BIT;
                 DCFlushRange(g_ogg_buf[buf_idx], total);
-                int vol = (choices[10] == 0) ? 255 : 0; ASND_SetVoice(0, fmt, rate, 0, g_ogg_buf[buf_idx], (int)total, vol, vol, NULL);
+                int vol = g_menu_music_on ? 255 : 0; ASND_SetVoice(0, fmt, rate, 0, g_ogg_buf[buf_idx], (int)total, vol, vol, NULL);
                 buf_idx ^= 1;
             }
         } else {
@@ -518,6 +519,7 @@ int main(void) {
         if (selected >= scroll + visible) scroll = selected - visible + 1;
 
         u32 bg_palette[6] = {0x1E64E8FF, 0x0B132BFF, 0x2D1B4EFF, 0x0F3D3EFF, 0x4A1C40FF, 0x111111FF};
+        g_menu_music_on = (choices[10] == 0);
         u32 sky = party_mode ? hue_to_rgba(frame * 2) : bg_palette[choices[9] % 6];
         GRRLIB_FillScreen(sky);
 
