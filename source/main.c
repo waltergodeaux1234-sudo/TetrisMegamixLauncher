@@ -206,7 +206,7 @@ static void write_clean_xml(int *choices, int sd_save) {
     if (!f) return;
 
     fprintf(f, "<wiidisc version=\"1\">\n");
-    fprintf(f, "  <id game=\"STPE\" />\n");
+    fprintf(f, "  <id game=\"STP\" />\n");
     fprintf(f, "  <options>\n");
     fprintf(f, "    <section name=\"Tetris Megamix\">\n");
     fprintf(f, "      <option name=\"Active Preset\" default=\"1\">\n");
@@ -477,7 +477,7 @@ int main(void) {
             WPAD_Rumble(0, 1);
             rumble_timer = 4;
         }
-        if (selected == 6) selected = move_up ? 5 : 7;
+        if (selected == 6 && !is_ach_unlocked()) selected = move_up ? 5 : 7;
         if (move_left) {
             if (selected < NUM_CATS) {
                 choices[selected] = (choices[selected] - 1 + cat_counts[selected]) % cat_counts[selected];
